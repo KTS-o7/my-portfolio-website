@@ -199,7 +199,7 @@
 }
 .contact h2 {
   font-size: clamp(48px, 6.7vw, 108px);
-  margin: 22px 0 32px;
+  margin-bottom: 32px;
 }
 @media (max-width: 800px) {
   .hero {

@@ -63,7 +63,6 @@ export default function AboutPage() {
     <article className={styles.root}>
       <div className={styles.intro}>
         <div>
-          <p className={styles.eyebrow}>About me &nbsp; / &nbsp; {aboutData.location}</p>
           <h1>
             I build AI agents
             <br />
@@ -117,7 +116,6 @@ export default function AboutPage() {
       </div>
       <Timeline chapters={chapters} />
       <div className={styles.end}>
-        <div className={styles.eyebrow}>How I work</div>
         <blockquote>{aboutData.lead}</blockquote>
         <div className={styles.actions}>
           <a className={styles.btn} href={"mailto:" + contact.email}>

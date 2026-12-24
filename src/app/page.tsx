@@ -127,10 +127,6 @@ export default function Home() {
         </div>
       </section>
       <section className={s.contact} id="contact">
-        <div className={s.loc}>
-          <i className={s.dot} />
-          Get in touch
-        </div>
         <h2>
           <a href={"mailto:" + SITE.email}>
             {SITE.email} <Arrow />

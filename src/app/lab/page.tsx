@@ -14,7 +14,6 @@ export const metadata: Metadata = buildPageMetadata({
 export default function LabPage() {
   return (
     <section className={styles.root}>
-      <p className={styles.eyebrow}>Interactive lab &nbsp; / &nbsp; Distributed systems</p>
       <h1>Two-phase commit</h1>
       <p className={styles.lead}>
         One checkout, three databases. Can they all agree to save the order before time runs out?

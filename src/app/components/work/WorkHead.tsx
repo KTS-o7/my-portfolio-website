@@ -24,14 +24,7 @@ export default function WorkHead({
           </Link>
         ))}
       </nav>
-      <div>
-        <p>
-          {active === "experience"
-            ? "Employment history"
-            : "Software & research"}
-        </p>
-        <h1 id={active + "-heading"}>{sections[active]}</h1>
-      </div>
+      <h1 id={active + "-heading"}>{sections[active]}</h1>
       {children}
     </div>
   );

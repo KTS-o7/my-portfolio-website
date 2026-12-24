@@ -35,12 +35,6 @@
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
-.eyebrow {
-  font: 11px/1.45 var(--mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
 .lead {
   font-size: clamp(18px, 1.5vw, 21px);
   color: var(--muted);
@@ -62,7 +56,7 @@
   --border: 1px solid var(--line);
 }
 .root h1 {
-  margin: 12px 0 14px;
+  margin-bottom: 14px;
 }
 .root .lead {
   max-width: 65ch;

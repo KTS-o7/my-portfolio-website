@@ -15,13 +15,6 @@
 .heading h1 {
   font: 500 clamp(46px, 6vw, 90px)/1.08 var(--heading);
   letter-spacing: -0.06em;
-  margin-top: 9px;
-}
-.heading p {
-  font: 11px/1.45 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--accent);
 }
 .switcher {
   display: none;

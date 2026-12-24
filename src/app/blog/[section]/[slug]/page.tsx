@@ -145,7 +145,6 @@ export default async function BlogPostPage({
       </div>
       <header className={isCommit ? styles.splitHero : styles.hero}>
         <div>
-          <Link className={styles.tag} href={`/blog/${post.section}`}>{label} &nbsp; / &nbsp; Essay</Link>
           <h1>
             {isCommit && post.title.endsWith(accent)
               ? <>{post.title.slice(0, -accent.length)}<em>{accent}</em></>

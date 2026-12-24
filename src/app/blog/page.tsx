@@ -55,7 +55,6 @@ export default function BlogIndexPage() {
     <div className={styles.writing}>
       <section className={styles.issue}>
         <div>
-          <div className={styles.eyebrow}>Featured essay &nbsp; / &nbsp; Distributed systems</div>
           <h1>When two-phase commit <em>gets stuck</em></h1>
           <p>Two databases voted yes. The coordinator went silent. Walk through the crash and see why neither database can finish the transaction.</p>
           <Link className={styles.read} href="/blog/systems/two-phase-commit">Read essay ↗</Link>

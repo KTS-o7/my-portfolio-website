@@ -26,18 +26,12 @@ export default function GraphRcaPage() {
         <a href={project.links.source} target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a>
       </div>
       <div className={styles.intro}>
-        <div>
-          <p className={styles.eyebrow}>Case study / Developer tools</p>
-          <h1>{project.name}</h1>
-        </div>
+        <h1>{project.name}</h1>
         <p className={styles.lead}>{description}</p>
       </div>
       <Simulation />
       <section className={styles.note}>
-        <div>
-          <p className={styles.eyebrow}>Design decision</p>
-          <h2>Why build a graph first?</h2>
-        </div>
+        <h2>Why build a graph first?</h2>
         <div className={styles.body}>
           <p>
             A timeout can appear in dozens of runbooks. Searching for that word alone gives the model

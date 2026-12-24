@@ -59,7 +59,6 @@ export function CommitExercises() {
       <h2 id="latency">What does waiting cost?</h2>
       <p>Suppose the coordinator sends requests in parallel and waits for acknowledgments in both phases. Give each round the same network time <i>R</i>. Let <i>W</i> be the total time spent on durable writes along the critical path.</p>
       <div className={styles.card}>
-        <div className={styles.tag}>Interactive model</div>
         <div className={styles.formula}><i>T</i><sub>est</sub> = 2<i>R</i> + <i>W</i></div>
         <label>Network round trip · <b>{network} ms</b>
           <input type="range" min="1" max="200" value={network} onChange={(event) => setNetwork(event.target.valueAsNumber)} />
