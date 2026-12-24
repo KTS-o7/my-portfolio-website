@@ -2,39 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ============================================================
-   "Graph paper" tokens. Light is paper, dark is graphite.
-   ThemeContext toggles .light / .dark on <html>.
-   ============================================================ */
-
 :root {
   color-scheme: light;
-  --paper: oklch(0.975 0.01 95);
-  --grid: oklch(0.84 0.05 245 / 0.32);
-  --ink: oklch(0.32 0.1 260);
-  --tx: oklch(0.28 0.03 260);
-  --tx2: oklch(0.45 0.03 260);
-  --acc: oklch(0.55 0.19 27);
-  --rule: oklch(0.32 0.1 260 / 0.22);
-  --rule2: oklch(0.32 0.1 260 / 0.5);
-  --code: oklch(0.95 0.015 95);
-
-  --gs: 20px; /* grid square */
-  --ml: 180px; /* margin column */
-  --gap: 32px; /* gutter between margin and content */
+  --paper: #f8f7f2;
+  --ink: #1b1b19;
+  --tx: #292926;
+  --tx2: #62625d;
+  --acc: #ba3511;
+  --vermilion: #f34719;
+  --code: #efeee8;
+  --rule: #d4d3cd;
+  --rule2: #a5a49e;
+  --grid: #1b1b1910;
+  --font-mono: "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-serif: Georgia, serif;
+  --heading: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ml: 180px;
+  --gap: 32px;
+  --gs: 20px;
 }
 
 :root.dark {
   color-scheme: dark;
-  --paper: oklch(0.22 0.005 260);
-  --grid: oklch(0.62 0.01 250 / 0.13);
-  --ink: oklch(0.91 0.03 250);
-  --tx: oklch(0.84 0.01 250);
-  --tx2: oklch(0.68 0.01 250);
-  --acc: oklch(0.72 0.15 30);
-  --rule: oklch(0.9 0.02 250 / 0.14);
-  --rule2: oklch(0.9 0.02 250 / 0.32);
-  --code: oklch(0.26 0.006 260);
+  --paper: #191a19;
+  --ink: #faf9f4;
+  --tx: #efeee9;
+  --tx2: #b8b9b2;
+  --acc: #ff946f;
+  --vermilion: #ff754a;
+  --code: #272826;
+  --rule: #42433f;
+  --rule2: #74746c;
+  --grid: #faf9f412;
+}
+
+body {
+  --bg: var(--paper);
+  --muted: var(--tx2);
+  --accent: var(--acc);
+  --line: var(--rule);
+  --panel: var(--code);
+  --mono: var(--font-mono);
 }
 
 @layer base {
@@ -48,21 +56,19 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 24px;
   }
 
   body {
     min-height: 100vh;
     background-color: var(--paper);
-    background-image: linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: var(--gs) var(--gs);
+
     color: var(--tx);
-    font-family: var(--font-serif), Georgia, serif;
-    /* the design leaves unset line-heights at the browser default, not preflight's 1.5 */
-    line-height: normal;
+    font-family: var(--heading);
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-wrap: break-word;
   }
 
   a {
@@ -110,7 +116,7 @@
 }
 
 /* ============================================================
-   Shell: page container, red margin rule, margin grid
+   Shell: page container and margin grid
    ============================================================ */
 
 @layer components {
@@ -137,22 +143,8 @@
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    width: 100%;
-    max-width: 1180px;
+    width: min(89%, 1440px);
     margin: 0 auto;
-    padding: 0 32px 0 16px;
-  }
-
-  /* The red margin rule sits in the middle of the gutter. */
-  .page::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(16px + var(--ml) + var(--gap) / 2);
-    width: 1.5px;
-    background: color-mix(in oklab, var(--acc) 70%, transparent);
-    pointer-events: none;
   }
 
   .page > main {
@@ -188,15 +180,6 @@
 
   /* ---------- type roles ---------- */
 
-  .h-home {
-    font-size: clamp(40px, 5.8vw, 74px);
-    line-height: 1.03;
-    font-weight: 500;
-    letter-spacing: -0.022em;
-    color: var(--ink);
-    max-width: 17ch;
-    text-wrap: balance;
-  }
 
   .h-page {
     font-size: clamp(52px, 7vw, 92px);
@@ -488,65 +471,14 @@
     display: none;
   }
 
-  /* ---------- mobile menu sheet ---------- */
-
-  .menu-sheet {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    padding: 0 20px 28px 44px;
-    background-color: var(--paper);
-    background-image: linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: var(--gs) var(--gs);
-  }
-
-  .menu-sheet::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 28px;
-    width: 1.5px;
-    background: color-mix(in oklab, var(--acc) 70%, transparent);
-    pointer-events: none;
-  }
-
-  .seg {
-    display: flex;
-    border: 1px solid var(--rule2);
-  }
-
-  .seg button {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0 12px;
-  }
-
-  .seg button[aria-pressed="true"] {
-    background: var(--ink);
-    color: var(--paper);
-  }
 }
 
 /* ============================================================
-   Mobile: the margin column collapses into the red rule, and
+   Mobile: the margin column collapses and
    margin notes become small labels above their block.
    ============================================================ */
 
 @media (max-width: 719.98px) {
-  .page {
-    padding: 0 20px 0 44px;
-  }
-
-  .page::before {
-    left: 28px;
-  }
-
   .mgrid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -570,11 +502,6 @@
     content: " · ";
   }
 
-  .h-home {
-    font-size: 35px;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-  }
 
   .h-page {
     font-size: 50px;

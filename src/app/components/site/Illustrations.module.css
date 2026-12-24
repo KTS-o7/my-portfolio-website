@@ -1,0 +1,136 @@
+.figure {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+}
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.32;
+  flex-grow: 1;
+}
+.art {
+  position: absolute;
+  inset: -6% -3%;
+  width: 106%;
+  height: 112%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.art:active {
+  cursor: grabbing;
+}
+.cross {
+  position: absolute;
+  background:
+    linear-gradient(#aaa9a2, #aaa9a2) center/1px 100% no-repeat,
+    linear-gradient(#aaa9a2, #aaa9a2) center/100% 1px no-repeat;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+}
+.cross:nth-of-type(-n + 2) {
+  top: 0;
+}
+.cross:nth-of-type(2n) {
+  right: 0;
+}
+.cross:nth-of-type(n + 3) {
+  bottom: 0;
+}
+.caption,
+.controls {
+  display: flex;
+  align-items: center;
+}
+.caption {
+  position: relative;
+  justify-content: space-between;
+  margin-top: 20px;
+  font: 10px/1.45 var(--mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.drag {
+  color: var(--muted);
+}
+.controls {
+  gap: 7px;
+  pointer-events: auto;
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  border: 1px solid #c9c8c1;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font: inherit;
+  font-size: 15px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    color 0.18s,
+    background 0.18s,
+    transform 0.2s;
+}
+:global(html.dark) .controls button {
+  border-color: var(--rule2);
+}
+.controls button.pause,
+:global(html.dark) .controls button.pause {
+  border-color: transparent;
+}
+.controls button:hover,
+:global(html.dark) .controls button:hover {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.controls button:active {
+  transform: scale(0.9);
+}
+.art:focus-visible,
+.controls button:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 5px;
+}
+@media (max-width: 1050px) {
+  .drag {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .stage {
+    aspect-ratio: 1.36;
+  }
+  .figure {
+    width: 100%;
+    max-width: 510px;
+    justify-self: center;
+  }
+  .caption {
+    margin-top: 13px;
+    font-size: 9px;
+  }
+  .controls {
+    gap: 4px;
+  }
+  .controls button {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .controls button {
+    transition: none;
+  }
+}

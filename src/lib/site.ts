@@ -18,10 +18,10 @@ export const SITE = {
 };
 
 export const NAV = [
-  { title: "Work", href: "/experience", match: ["/experience", "/projects", "/work"] },
+  { title: "Projects", href: "/projects", match: ["/experience", "/projects", "/work"] },
   { title: "Writing", href: "/blog", match: ["/blog"] },
   { title: "About", href: "/about", match: ["/about"] },
-  { title: "Contact", href: "/contact", match: ["/contact"] },
+  { title: "Lab", href: "/lab", match: ["/lab"] },
 ];
 
 export type HubLink = { href: string; label: string };
