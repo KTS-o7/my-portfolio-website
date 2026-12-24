@@ -1,140 +1,142 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import heroData from "@/data/hero.json";
 import JsonLd from "@/app/components/site/JsonLd";
-import { CtaPair, Metrics, ResumeLink, SectionHead } from "@/app/components/site/blocks";
+import Illustrations from "./components/site/Illustrations";
+import { LocalTime, CopyEmail } from "./components/site/HomeActions";
 import { buildJsonLd, getProfileData, getSiteUrl } from "@/lib/profile";
-import { formatPostDate, getAllPosts, getSectionLabel } from "@/lib/blog";
-import { experience, homeMetrics, projects } from "@/lib/portfolio";
+import { formatPostDate, getAllPosts } from "@/lib/blog";
+import { experience } from "@/lib/portfolio";
+import { SITE } from "@/lib/site";
+import { cards } from "./projects/cards";
+import Cover from "./projects/Cover";
+import shared from "./projects/Cover.module.css";
+import s from "./Home.module.css";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
-
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+function Arrow() {
+  return (
+    <svg className={s.icon} aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M5 19 19 5M5 5h14v14" />
+    </svg>
+  );
+}
 export default function Home() {
   const siteUrl = getSiteUrl();
-  const jsonLd = buildJsonLd(getProfileData(siteUrl), siteUrl);
   const posts = getAllPosts();
-  const featured = projects.filter((project) => project.category === "Software").slice(0, 3);
-
   return (
-    <div className="pb-24 m:pb-12">
-      <JsonLd data={jsonLd} />
-
-      <section className="mgrid pt-16 m:pt-7">
-        <div className="mspacer" />
-        <h1 className="h-home">{heroData.headline}</h1>
-      </section>
-      <section className="mgrid pt-7 m:pt-4">
-        <div className="mspacer" />
-        <p className="lead max-w-[44ch]">{heroData.subhead}</p>
-      </section>
-      <section className="mgrid pt-8 m:pt-[22px]">
-        <div className="mspacer" />
-        <div className="cta-row">
-          <CtaPair />
-          <ResumeLink />
+    <div className={s.home}>
+      <JsonLd data={buildJsonLd(getProfileData(siteUrl), siteUrl)} />
+      <div className={s.hero}>
+        <div>
+          <div className={s.loc}>
+            <i className={s.dot} />
+            Bengaluru, India <LocalTime />
+          </div>
+          <h1>
+            Krishnatejaswi
+            <br />
+            Shenthar<em>.</em>
+          </h1>
+          <p className={s.intro}>
+            I’m an <b>AI engineer</b> at{" "}
+            <Link href="/experience/future-standard">Future Standard</Link>. I
+            build memory systems that help AI agents pick up where they left
+            off.
+          </p>
+          <div className={s.actions}>
+            <a className={s.btn} href="#work">
+              View work <span aria-hidden="true">↓</span>
+            </a>
+            <a className={s.call} href={SITE.bookingUrl}>
+              Book a call <Arrow />
+            </a>
+            <a className={s.text} href={SITE.resumeUrl}>
+              Résumé <Arrow />
+            </a>
+          </div>
         </div>
-      </section>
-      <section className="mgrid pt-16 m:pt-[18px]">
-        <div className="mspacer" />
-        <Metrics items={homeMetrics} />
-      </section>
-
-      <section className="pt-[88px] m:pt-9" aria-labelledby="shipped">
-        <SectionHead
-          n="1"
-          id="shipped"
-          title="Where I've shipped"
-          link={{ href: "/experience", label: "All experience →" }}
-        />
-        <div className="mt-3 m:mt-2">
-          {experience.map((entry) => (
-            <Link key={entry.slug} href={`/experience/${entry.slug}`} className="group mgrid row py-[18px] m:py-3">
-              <span className="mnote pt-2">{entry.timeframe}</span>
-              <span>
-                <span className="block text-[26px] font-medium leading-tight text-ink group-hover:text-acc m:text-[21px]">
-                  {entry.company.name}
-                </span>
-                <span className="mt-1 block text-[17px] leading-normal text-tx m:mt-0.5 m:text-[15px]">
-                  {entry.role}
-                </span>
-              </span>
+        <Illustrations />
+      </div>
+      <section id="work">
+        <div className={s.bar}>
+          <h2>
+            Selected work<sup>(03)</sup>
+          </h2>
+          <Link className={s.text} href="/projects">
+            All projects <Arrow />
+          </Link>
+        </div>
+        <div className={shared.grid}>
+          {cards.slice(0, 3).map((card) => (
+            <Link
+              className={shared.card}
+              href={card.href ?? card.links.study ?? card.links.source!}
+              key={card.name}
+            >
+              <Cover card={card} />
             </Link>
           ))}
         </div>
       </section>
-
-      <section className="pt-[72px] m:pt-8" aria-labelledby="projects">
-        <SectionHead
-          n="2"
-          id="projects"
-          title="Projects that show how I think"
-          link={{ href: "/projects", label: "All work →" }}
-        />
-        <div className="mt-3 m:mt-2">
-          {featured.map((project) => (
-            <a
-              key={project.id}
-              href={project.links.source}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group mgrid row py-[18px] m:py-3"
+      <section id="writing">
+        <div className={s.bar}>
+          <h2>Writing</h2>
+          <Link className={s.text} href="/blog">
+            All articles <Arrow />
+          </Link>
+        </div>
+        {posts.slice(0, 4).map((post) => (
+          <Link
+            className={s.row}
+            key={post.section + "/" + post.slug}
+            href={"/blog/" + post.section + "/" + post.slug}
+          >
+            <span className={s.date}>{formatPostDate(post.date)}</span>
+            <h3>{post.title}</h3>
+            <Arrow />
+          </Link>
+        ))}
+      </section>
+      <section className={s.bio} id="about">
+        <h2>
+          <Link href="/about">About me</Link>
+        </h2>
+        <div>
+          <h3>
+            I like the part of engineering where a promising demo meets real
+            traffic.
+          </h3>
+          <p>
+            At Future Standard, I design how agents store and recall information
+            as they work through a task. Before that, I built ComplianceOS at
+            OnFinance AI, where our AI workflows processed over a billion tokens
+            a month. I write about the bugs and design decisions behind that
+            kind of work.
+          </p>
+          {experience.map((entry) => (
+            <Link
+              className={s.row}
+              key={entry.slug}
+              href={"/experience/" + entry.slug}
             >
-              <span className="mspacer" />
-              <span>
-                <span className="block text-[26px] font-medium leading-tight text-ink group-hover:text-acc m:text-[21px]">
-                  {project.name}
-                </span>
-                <span className="mt-1 block text-[17px] leading-normal text-tx m:mt-0.5 m:text-[15px]">
-                  {project.impact}
-                </span>
-              </span>
-            </a>
+              {entry.company.name}
+              <span>{entry.role}</span>
+              <small>{entry.timeframe}</small>
+            </Link>
           ))}
         </div>
       </section>
-
-      <section className="pt-[72px] m:pt-8" aria-labelledby="notebook">
-        <SectionHead
-          n="3"
-          id="notebook"
-          title="From the notebook"
-          link={{ href: "/blog", label: `All ${posts.length} entries →` }}
-        />
-        <div className="mgrid mt-3 m:mt-2">
-          <div className="mspacer" />
-          <div>
-            {posts.slice(0, 3).map((post) => (
-              <Link
-                key={`${post.section}/${post.slug}`}
-                href={`/blog/${post.section}/${post.slug}`}
-                className="group row flex flex-col gap-1 py-3.5 m:gap-0.5 m:py-3"
-              >
-                <span className="meta m:text-[10.5px]">
-                  {formatPostDate(post.date)} · {getSectionLabel(post.section)}
-                </span>
-                <span className="text-[21px] font-medium leading-tight text-ink group-hover:text-acc m:text-[19px]">
-                  {post.title}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mgrid pt-24 m:pt-14">
-        <div className="mspacer" />
-        <div className="border-t border-rule2 pt-7">
-          <h2 className="text-[clamp(36px,4.6vw,58px)] font-medium leading-[1.05] tracking-[-0.02em] text-ink m:text-[32px]">
-            Let&apos;s build something reliable.
-          </h2>
-          <p className="mt-3.5 max-w-[52ch] text-[20px] leading-normal m:text-[18px]">
-            Available for full-time roles and select freelance projects. Based in Bangalore — open to remote.
-          </p>
-          <div className="cta-row mt-7">
-            <CtaPair />
-          </div>
+      <section className={s.contact} id="contact">
+        <h2>
+          <a href={"mailto:" + SITE.email}>
+            {SITE.email} <Arrow />
+          </a>
+        </h2>
+        <div className={s.actions}>
+          <a className={s.btn} href={SITE.bookingUrl}>
+            Book a call <Arrow />
+          </a>
+          <CopyEmail />
         </div>
       </section>
     </div>

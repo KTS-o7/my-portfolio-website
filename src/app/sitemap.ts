@@ -42,6 +42,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/experience` },
     ...experienceUrls,
     ...workUrls,
+    { url: `${siteUrl}/work/graph-rca` },
+    { url: `${siteUrl}/lab` },
     { url: `${siteUrl}/blog`, ...newest(posts) },
     ...blogSectionUrls,
     ...blogPostUrls,

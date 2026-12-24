@@ -1,30 +1,31 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import styles from "./WorkHead.module.css";
 
-const TABS = [
-  { key: "experience", href: "/experience", label: "Experience" },
-  { key: "projects", href: "/projects", label: "Projects & publications" },
-] as const;
+const sections = { projects: "Projects", experience: "Experience" };
 
-// "Work" with its two tabs; each tab is its own route.
-export default function WorkHead({ active }: { active: (typeof TABS)[number]["key"] }) {
+export default function WorkHead({
+  active,
+  children,
+}: {
+  active: keyof typeof sections;
+  children?: ReactNode;
+}) {
   return (
-    <section className="mgrid pt-14 m:pt-[26px]">
-      <div className="mspacer" />
-      <div>
-        <h1 className="h-page">Work</h1>
-        <nav aria-label="Work" className="tabs mt-6 m:mt-4">
-          {TABS.map((tab) => (
-            <Link
-              key={tab.key}
-              href={tab.href}
-              aria-current={tab.key === active ? "page" : undefined}
-              className="tab m:px-3"
-            >
-              {tab.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
-    </section>
+    <div className={styles.heading}>
+      <nav aria-label="Work" className={styles.switcher}>
+        {Object.entries(sections).map(([key, label]) => (
+          <Link
+            key={key}
+            href={"/" + key}
+            aria-current={key === active ? "page" : undefined}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <h1 id={active + "-heading"}>{sections[active]}</h1>
+      {children}
+    </div>
   );
 }

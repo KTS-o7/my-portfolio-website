@@ -1,42 +1,62 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { TocItem } from "@/lib/blog";
+import styles from "./Reader.module.css";
 
-const MOBILE_VISIBLE = 4;
-const sectionNumber = (i: number) => String(i + 1).padStart(2, "0");
+const sizes = ["default", "large", "small"];
 
-// The post's H2s. Desktop: a two-column list. Phones: an open <details> showing the
-// first four, with "… N more" to expand the rest.
-export default function Contents({ items }: { items: TocItem[] }) {
-  const [expanded, setExpanded] = useState(false);
-  const hidden = items.length - MOBILE_VISIBLE;
-  const collapsed = !expanded && hidden > 0;
+export default function Contents({ items, children }: { items: TocItem[]; children: ReactNode }) {
+  const [active, setActive] = useState(0);
+  const [size, setSize] = useState(0);
+  const progress = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const headings = items.map(({ id }) => document.getElementById(id));
+    function update() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const fraction = max > 0 ? Math.max(0, Math.min(window.scrollY / max, 1)) : 0;
+      if (progress.current) progress.current.style.transform = `scaleX(${fraction})`;
+      let current = 0;
+      headings.forEach((heading, index) => {
+        if (heading && heading.getBoundingClientRect().top < 130) current = index;
+      });
+      setActive(fraction === 1 ? headings.length - 1 : current);
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [items]);
 
   return (
-    <details open className="toc" data-collapsed={collapsed}>
-      <summary>
-        <span>contents</span>
-        <span className="toc-sign text-acc" aria-hidden="true" />
-      </summary>
-      <ol>
-        {items.map((item, i) => (
-          <li key={item.id} className={i >= MOBILE_VISIBLE ? "toc-extra" : undefined}>
-            <a href={`#${item.id}`}>
-              <span className="toc-n">§ {sectionNumber(i)}</span>
-              <span>{item.text}</span>
-            </a>
-          </li>
-        ))}
-        {collapsed && (
-          <li className="toc-more">
-            <button type="button" onClick={() => setExpanded(true)}>
-              <span className="toc-n">…</span>
-              <span>{hidden} more</span>
-            </button>
-          </li>
+    <div className={styles.grid} data-size={sizes[size]}>
+      <div ref={progress} className={styles.progress} aria-hidden="true" />
+      <aside className={styles.sidebar}>
+        {items.length > 0 && (
+          <details open>
+            <summary>In this essay</summary>
+            <nav aria-label="Contents">
+              {items.map(({ id, text }, index) => (
+                <a key={id} href={`#${id}`} aria-current={active === index ? "location" : undefined}>
+                  {text}
+                </a>
+              ))}
+            </nav>
+          </details>
         )}
-      </ol>
-    </details>
+        <button type="button" onClick={() => setSize((size + 1) % sizes.length)}
+          aria-label={`Adjust reading size, currently ${sizes[size]}`}>
+          Aa &nbsp; Text size
+        </button>
+      </aside>
+      <div className={styles.column}>{children}</div>
+    </div>
   );
 }

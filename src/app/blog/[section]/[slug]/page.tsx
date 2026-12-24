@@ -6,6 +6,8 @@ import JsonLd from "@/app/components/site/JsonLd";
 import CodeCopyEnhancer from "@/app/components/CodeCopyEnhancer";
 import WhiteboardEnhancer from "@/app/components/WhiteboardEnhancer";
 import Contents from "@/app/components/blog/Contents";
+import { CrashDiagram, CommitExercises } from "@/app/components/blog/TwoPhaseCommit";
+import styles from "@/app/components/blog/Reader.module.css";
 import CopyLinkButton from "@/app/components/blog/CopyLinkButton";
 import {
   formatHumanDate,
@@ -86,9 +88,16 @@ export default async function BlogPostPage({
   const siteUrl = getSiteUrl();
   const hubUrl = `${siteUrl}/blog/${post.section}`;
   const postUrl = `${hubUrl}/${post.slug}`;
-  const related = getRelatedPosts(post);
-  const hubTotal = getPostsBySection(post.section).length;
+  const articles = getPostsBySection(post.section);
+  const index = articles.findIndex(item => item.slug === post.slug);
+  const previous = articles[index - 1];
+  const next = articles[index + 1];
+  const related = getRelatedPosts(post).filter(item =>
+    item.section !== section || (item.slug !== previous?.slug && item.slug !== next?.slug)
+  );
   const author = personSchema(siteUrl);
+  const isCommit = section === "systems" && slug === "two-phase-commit";
+  const accent = "Fatal Flaw";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -120,97 +129,72 @@ export default async function BlogPostPage({
   };
 
   return (
-    <article className="pb-24 m:pb-12">
+    <article className={styles.reader} id="article-top">
       <JsonLd data={jsonLd} />
-      <Breadcrumb
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Writing", href: "/blog" },
-          { label, href: `/blog/${post.section}` },
-          { label: shortTitle(post.title) },
-        ]}
-        className="pt-7 m:pt-3.5"
-      />
-
-      <header className="mgrid pt-11 m:pt-5">
-        <div className="mspacer" />
-        <div className="max-w-[760px]">
-          <h1 className="h-post">{post.title}</h1>
-          {post.description && <p className="standfirst mt-5 m:mt-3.5">{post.description}</p>}
-        </div>
-      </header>
-
-      <div className="mgrid mt-7 m:mt-4">
-        <div className="mspacer" />
-        <div className="flex max-w-[760px] flex-wrap items-center justify-between gap-x-[22px] gap-y-1.5 border-b border-t border-b-rule border-t-rule2 py-1.5 font-mono text-xs text-tx2 m:flex-nowrap m:gap-x-3 m:py-0 m:text-[11px]">
-          <span>
-            <Link href="/about" className="text-ink underline underline-offset-[3px]">
-              {SITE.name}
-            </Link>
-            {" · "}
-            <time dateTime={post.date ?? undefined} className="whitespace-nowrap">
-              {formatHumanDate(post.date)}
-            </time>
-            {post.lastmod && (
-              <>
-                {" · "}
-                <span className="whitespace-nowrap">
-                  Updated <time dateTime={post.lastmod}>{formatHumanDate(post.lastmod)}</time>
-                </span>
-              </>
-            )}
-            {" · "}
-            <span className="whitespace-nowrap">
-              {post.readMin} min<span className="m:hidden"> read</span>
+      <div className={styles.tools}>
+        <Breadcrumb
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Writing", href: "/blog" },
+            { label, href: `/blog/${post.section}` },
+            { label: shortTitle(post.title) },
+          ]}
+          className={styles.crumbs}
+        />
+        <CopyLinkButton url={postUrl} />
+      </div>
+      <header className={isCommit ? styles.splitHero : styles.hero}>
+        <div>
+          <h1>
+            {isCommit && post.title.endsWith(accent)
+              ? <>{post.title.slice(0, -accent.length)}<em>{accent}</em></>
+              : post.title}
+          </h1>
+          {post.description && <p>{post.description}</p>}
+          <div className={styles.by}>
+            <Link href="/about">{SITE.name}</Link>{" "}
+            <span>
+              <time dateTime={post.date ?? undefined}>{formatHumanDate(post.date)}</time>
+              {post.lastmod && <> · Updated <time dateTime={post.lastmod}>{formatHumanDate(post.lastmod)}</time></>}
+              {" · "}{post.readMin} min read
             </span>
-          </span>
-          <CopyLinkButton url={postUrl} />
+          </div>
         </div>
-      </div>
-
-      {post.toc.length > 1 && (
-        <nav aria-label="Contents" className="mgrid mt-7 m:mt-3.5">
-          <div className="mspacer" />
-          <div className="max-w-[760px]">
-            <Contents items={post.toc} />
+        {isCommit && <CrashDiagram />}
+      </header>
+      <Contents items={isCommit ? [...post.toc,
+        { id: "latency", text: "Latency calculator" },
+        { id: "quiz", text: "Quick quiz" },
+      ] : post.toc}>
+        <div className={`post-content ${styles.prose}`} dangerouslySetInnerHTML={{ __html: post.html }} />
+        <CodeCopyEnhancer />
+        <WhiteboardEnhancer />
+        {isCommit && <CommitExercises />}
+        <nav className={styles.pager} aria-label="Article navigation">
+          <div className={styles.position}>
+            <Link href={`/blog/${section}`}>{label} <span>· {index + 1} of {articles.length}</span></Link>
+            <a href="#article-top">Back to top ↑</a>
           </div>
+          <div className={styles.steps}>
+            {previous && <Link rel="prev" href={`/blog/${section}/${previous.slug}`}>
+              <span>← Previous</span>{previous.title}
+            </Link>}
+            {next && <Link rel="next" href={`/blog/${section}/${next.slug}`}>
+              <span>Next →</span>{next.title}
+            </Link>}
+          </div>
+          <Link className={styles.archive} href={`/blog/${section}`}>All articles in {label} ↗</Link>
         </nav>
-      )}
-
-      <div className="mgrid mt-9 m:mt-[22px]">
-        <div className="mspacer" />
-        <div className="post-content" dangerouslySetInnerHTML={{ __html: post.html }} />
-      </div>
-      <CodeCopyEnhancer />
-      <WhiteboardEnhancer />
-
-      {related.length > 0 && (
-        <aside aria-label="See also" className="mgrid mt-20 m:mt-14">
-          <div className="mnote mnote-sec pt-4">see also</div>
-          <div className="max-w-[760px] border-t-[1.5px] border-rule2 pt-3 m:mt-1.5">
-            {related.map((item) => (
-              <Link
-                key={`${item.section}/${item.slug}`}
-                href={`/blog/${item.section}/${item.slug}`}
-                className="group flex items-baseline justify-between gap-6 border-b border-rule py-2.5"
-              >
-                <span className="text-[20px] font-medium leading-snug text-ink group-hover:text-acc m:text-[18px]">
-                  {item.title}
-                </span>
-                <span className="whitespace-nowrap font-mono text-[11px] text-tx2 m:hidden">
-                  {formatPostDate(item.date)}
-                </span>
-              </Link>
-            ))}
-            <Link
-              href={`/blog/${post.section}`}
-              className="mt-3.5 inline-flex min-h-11 items-center font-mono text-xs text-acc"
-            >
-              All {hubTotal} in {label} →
+        {related.length > 0 && <aside aria-label="See also" className={styles.related}>
+          <h2 className={styles.tag}>See also</h2>
+          {related.map((item) => (
+            <Link key={`${item.section}/${item.slug}`} href={`/blog/${item.section}/${item.slug}`}>
+              {item.title}
+              <span>{formatPostDate(item.date)}</span>
             </Link>
-          </div>
-        </aside>
-      )}
+          ))}
+        </aside>}
+      </Contents>
     </article>
   );
 }

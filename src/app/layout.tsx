@@ -1,5 +1,4 @@
 import { Metadata } from "next";
-import { Newsreader, IBM_Plex_Mono } from "next/font/google";
 import heroData from "@/data/hero.json";
 import "./globals.css";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -15,21 +14,6 @@ const siteUrl = getSiteUrl();
 const description = [heroData.shortDescription, heroData.shortDescriptionLine2]
   .filter(Boolean)
   .join(" ");
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -86,7 +70,7 @@ export default function RootLayout({
         />
         <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
       </head>
-      <body className={`${newsreader.variable} ${plexMono.variable}`}>
+      <body>
         <ThemeProvider>
           <a href="#content" className="skip-link">
             Skip to content

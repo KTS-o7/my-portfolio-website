@@ -1,0 +1,135 @@
+.header,
+.actions,
+.brand,
+.nav,
+.footer,
+.footer nav,
+.contact {
+  display: flex;
+  align-items: center;
+}
+.header,
+.footer {
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.header {
+  height: clamp(76px, 6.6vw, 105px);
+  border-bottom: 1px solid var(--rule);
+  position: relative;
+}
+.nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: clamp(24px, 3vw, 54px);
+}
+.nav a[aria-current], .menu a[aria-current] {
+  color: var(--acc);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.actions {
+  gap: 14px;
+}
+.brand {
+  width: 44px;
+  height: 44px;
+  background: url("/mark.svg") center / contain no-repeat;
+  border-radius: 6px;
+}
+.contact {
+  border: 1px solid var(--rule2);
+  padding: 10px 19px;
+  gap: 12px;
+  border-radius: 100px;
+}
+.contact span {
+  font-size: 19px;
+  line-height: 1;
+}
+.contact:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.open {
+  display: none;
+}
+.menu {
+  background: var(--paper);
+  color: var(--ink);
+  border: none;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 24px 6%;
+}
+.menu nav:first-of-type {
+  display: grid;
+  gap: 9px;
+  font-size: 30px;
+  letter-spacing: -0.04em;
+  margin: 24px 0;
+}
+.menu nav:last-of-type {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  color: var(--tx2);
+}
+.menu button {
+  padding: 10px 0;
+  color: var(--acc);
+}
+.footer {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--rule);
+  gap: 22px;
+  padding: 32px 0 40px;
+}
+.footer nav {
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.topics {
+  width: 100%;
+  color: var(--tx2);
+  font-size: 13px;
+}
+@media (max-width: 980px) {
+  .header {
+    height: 70px;
+  }
+  .nav {
+    display: none;
+  }
+  .brand { width:36px; height:36px }
+  .contact {
+    padding: 8px 13px;
+    font-size: 13px;
+    gap: 7px;
+  }
+  .open {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    width: 34px;
+  }
+  .actions {
+    gap: 9px;
+  }
+  .footer {
+    font-size: 14px;
+  }
+}
+@media (max-width: 365px) {
+  .actions {
+    gap: 3px;
+  }
+  .contact {
+    padding: 7px 9px;
+  }
+}

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import WorkHead from "@/app/components/work/WorkHead";
-import ProjectsBrowser, { ProjectsView } from "@/app/components/work/ProjectsBrowser";
+import Gallery, { GalleryView } from "./Gallery";
+import { cards } from "./cards";
 import { buildPageMetadata } from "@/lib/metadata";
-import { projects } from "@/lib/portfolio";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Projects & publications",
@@ -14,11 +13,8 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function ProjectsPage() {
   return (
-    <div className="pb-24 m:pb-12">
-      <WorkHead active="projects" />
-      <Suspense fallback={<ProjectsView projects={projects} active="all" />}>
-        <ProjectsBrowser projects={projects} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<GalleryView cards={cards} />}>
+      <Gallery cards={cards} />
+    </Suspense>
   );
 }
