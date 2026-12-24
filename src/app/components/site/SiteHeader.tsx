@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { ThemeToggle } from "@/app/components/ui/ThemeToggle";
-import { NAV, SITE, type HubLink } from "@/lib/site";
+import { NAV, type HubLink } from "@/lib/site";
 import styles from "./Shell.module.css";
 
 export default function SiteHeader({ hubs }: { hubs: HubLink[] }) {
@@ -28,12 +28,7 @@ export default function SiteHeader({ hubs }: { hubs: HubLink[] }) {
 
   return (
     <header className={styles.header} id="top">
-      <Link className={styles.brand} href="/" aria-label={SITE.name + " home"}>
-        <svg viewBox="0 0 38 36" fill="currentColor" aria-hidden="true">
-          <path d="M1 2H9V34H1ZM12 2H18V14L28 2H38L24 18L38 34H28L18 22V34H12Z" />
-        </svg>
-        KTS
-      </Link>
+      <Link className={styles.brand} href="/" aria-label="Home" />
       <nav className={styles.nav} aria-label="Main">
         {links}
       </nav>
@@ -60,9 +55,6 @@ export default function SiteHeader({ hubs }: { hubs: HubLink[] }) {
         <button onClick={close}>Close ×</button>
         <nav aria-label="Mobile">
           {links}
-          <Link href="/experience" onClick={close}>
-            Experience
-          </Link>
           <Link href="/contact" onClick={close}>
             Contact
           </Link>

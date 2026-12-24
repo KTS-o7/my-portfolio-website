@@ -160,7 +160,6 @@
 .related { margin-top: 60px; }
 .related > * { border-bottom: 1px solid var(--line); padding: 16px 0; font-size: 17px; font-weight: 500; }
 .related span { flex: none; color: var(--muted); font: 11px var(--mono); }
-.related > div { color: var(--accent); flex-wrap: wrap; }
 
 .diagram { padding: 16px 20px 0; background-image: radial-gradient(var(--line) .7px,transparent .8px); background-size: 14px 14px; }
 .diagram svg { width: 100%; display: block; fill: currentColor; text-anchor: middle; font: 600 13px var(--mono); letter-spacing: .06em; }
@@ -207,4 +206,19 @@
   .prose pre { padding: 15px; font-size: 13px; }
   .prose > h2, .exercises h2 { margin-top: 45px; }
   .related span { display: none; }
+}
+
+.pager { margin-top: 64px; border-block: 1px solid var(--line); }
+.position { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 18px 0; font-size: 14px; }
+.position span { font: 12px var(--mono); color: var(--muted); }
+.steps { display: flex; border-top: 1px solid var(--line); }
+.steps a { flex: 1; padding: 24px 0; font: 500 clamp(21px, 2vw, 28px)/1.18 var(--heading); letter-spacing: -.035em; }
+.steps a:first-child:not(:only-child) { padding-right: 22px; }
+.steps a + a { padding-left: 22px; border-left: 1px solid var(--line); }
+.steps a[rel="next"] { text-align: right; }
+.steps span { display: block; color: var(--accent); margin-bottom: 12px; font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.archive { display: block; padding: 16px 0; border-top: 1px solid var(--line); font-size: 15px; color: var(--accent); }
+@media(max-width: 600px) {
+ .steps { flex-direction: column; }
+ .steps a + a { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
 }

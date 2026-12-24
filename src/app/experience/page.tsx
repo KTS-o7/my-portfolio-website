@@ -15,13 +15,13 @@ export default function ExperienceIndexPage() {
   return (
     <div className="pb-24 m:pb-12">
       <WorkHead active="experience" />
-      <div className="mt-7 m:mt-5">
+      <div className="mt-5">
         {experience.map((entry) => (
-          <article key={entry.slug} className="mgrid border-t border-rule2 py-8 m:py-6">
-            <div className="mnote pt-2.5 leading-[1.8] m:leading-relaxed">
-              <span className="mnote-line">{entry.timeframe}</span>
-              {entry.type && <span className="mnote-line">{entry.type}</span>}
-              {entry.location && <span className="mnote-line">{entry.location}</span>}
+          <article key={entry.slug} className="grid gap-4 border-t border-rule py-8 md:grid-cols-[1fr_2fr] m:py-6">
+            <div className="flex flex-col font-mono text-xs leading-relaxed text-tx2">
+              <span>{entry.timeframe}</span>
+              {entry.type && <span>{entry.type}</span>}
+              {entry.location && <span>{entry.location}</span>}
             </div>
             <div className="min-w-0 max-w-[820px]">
               <h2 className="text-[clamp(30px,3.4vw,44px)] font-medium leading-[1.05] tracking-[-0.02em] text-ink m:text-[28px]">
@@ -29,7 +29,7 @@ export default function ExperienceIndexPage() {
               </h2>
               <div className="mt-1.5 font-mono text-[13px] text-acc">{entry.role}</div>
               {entry.summary && (
-                <p className="mt-3.5 text-[21px] italic leading-normal text-ink m:text-[18px]">{entry.summary}</p>
+                <p className="mt-3.5 text-[20px] leading-normal text-tx2 m:text-[18px]">{entry.summary}</p>
               )}
               {entry.highlights && entry.highlights.length > 0 && (
                 <ul className="dash-list mt-4">

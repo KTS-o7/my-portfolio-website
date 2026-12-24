@@ -18,7 +18,8 @@ export const SITE = {
 };
 
 export const NAV = [
-  { title: "Projects", href: "/projects", match: ["/experience", "/projects", "/work"] },
+  { title: "Projects", href: "/projects", match: ["/projects", "/work"] },
+  { title: "Experience", href: "/experience", match: ["/experience"] },
   { title: "Writing", href: "/blog", match: ["/blog"] },
   { title: "About", href: "/about", match: ["/about"] },
   { title: "Lab", href: "/lab", match: ["/lab"] },

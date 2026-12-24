@@ -13,7 +13,7 @@ import { personSchema } from "@/lib/schema";
 const pagePath = "/work/complianceos";
 const workItem = getWork("complianceos");
 
-const title = "ComplianceOS — End-to-end Work";
+const title = "ComplianceOS — Case study";
 const description =
   "Founding-engineer style deep dive: discovery → architecture → development → deployment for ComplianceOS (OnFinance AI), with agentic workflows (LangGraph + LiteLLM) for compliance automation.";
 
@@ -69,7 +69,7 @@ export default function ComplianceOsPage() {
       <Breadcrumb
         items={[
           { label: "Home", href: "/" },
-          { label: "Work", href: "/experience" },
+          { label: "Projects", href: "/projects" },
           { label: workItem.title },
         ]}
       />

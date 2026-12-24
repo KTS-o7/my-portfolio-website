@@ -7,30 +7,12 @@ import { buildJsonLd, getProfileData, getSiteUrl } from "@/lib/profile";
 import { formatPostDate, getAllPosts } from "@/lib/blog";
 import { experience } from "@/lib/portfolio";
 import { SITE } from "@/lib/site";
+import { cards } from "./projects/cards";
+import Cover from "./projects/Cover";
+import shared from "./projects/Cover.module.css";
 import s from "./Home.module.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
-const selected = [
-  [
-    "ComplianceOS",
-    "Automating regulatory review for financial institutions.",
-    "Python · LangGraph · AWS",
-    "/work/complianceos",
-  ],
-  [
-    "graph-rca",
-    "Tracing a production incident from raw logs to a root cause.",
-    "Python · ChromaDB · MongoDB",
-    "/work/graph-rca",
-  ],
-  [
-    "permission-mongo",
-    "Putting role-based access control in front of MongoDB.",
-    "Go · MongoDB · Prometheus",
-    "https://github.com/KTS-o7/permission-mongo",
-  ],
-];
-
 function Arrow() {
   return (
     <svg className={s.icon} aria-hidden="true" viewBox="0 0 24 24">
@@ -65,6 +47,9 @@ export default function Home() {
             <a className={s.btn} href="#work">
               View work <span aria-hidden="true">↓</span>
             </a>
+            <a className={s.call} href={SITE.bookingUrl}>
+              Book a call <Arrow />
+            </a>
             <a className={s.text} href={SITE.resumeUrl}>
               Résumé <Arrow />
             </a>
@@ -81,21 +66,14 @@ export default function Home() {
             All projects <Arrow />
           </Link>
         </div>
-        <div className={s.grid}>
-          {selected.map(([name, description, tags, href], i) => (
-            <Link className={s.project} href={href} key={name}>
-              <div className={s.poster}>
-                <div
-                  style={{ backgroundImage: "url(/covers/" + name + ".svg)" }}
-                />
-                <small aria-hidden="true">/ 0{i + 1}</small>
-              </div>
-              <div className={s.between}>
-                <h3>{name}</h3>
-                <Arrow />
-              </div>
-              <p>{description}</p>
-              <div className={s.tags}>{tags}</div>
+        <div className={shared.grid}>
+          {cards.slice(0, 3).map((card) => (
+            <Link
+              className={shared.card}
+              href={card.href ?? card.links.study ?? card.links.source!}
+              key={card.name}
+            >
+              <Cover card={card} />
             </Link>
           ))}
         </div>

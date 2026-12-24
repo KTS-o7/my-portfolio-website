@@ -88,8 +88,13 @@ export default async function BlogPostPage({
   const siteUrl = getSiteUrl();
   const hubUrl = `${siteUrl}/blog/${post.section}`;
   const postUrl = `${hubUrl}/${post.slug}`;
-  const related = getRelatedPosts(post);
-  const hubTotal = getPostsBySection(post.section).length;
+  const articles = getPostsBySection(post.section);
+  const index = articles.findIndex(item => item.slug === post.slug);
+  const previous = articles[index - 1];
+  const next = articles[index + 1];
+  const related = getRelatedPosts(post).filter(item =>
+    item.section !== section || (item.slug !== previous?.slug && item.slug !== next?.slug)
+  );
   const author = personSchema(siteUrl);
   const isCommit = section === "systems" && slug === "two-phase-commit";
   const accent = "Fatal Flaw";
@@ -166,19 +171,30 @@ export default async function BlogPostPage({
         <CodeCopyEnhancer />
         <WhiteboardEnhancer />
         {isCommit && <CommitExercises />}
-        <aside aria-label="See also" className={styles.related}>
-          {related.length > 0 && <h2 className={styles.tag}>See also</h2>}
+        <nav className={styles.pager} aria-label="Article navigation">
+          <div className={styles.position}>
+            <Link href={`/blog/${section}`}>{label} <span>· {index + 1} of {articles.length}</span></Link>
+            <a href="#article-top">Back to top ↑</a>
+          </div>
+          <div className={styles.steps}>
+            {previous && <Link rel="prev" href={`/blog/${section}/${previous.slug}`}>
+              <span>← Previous</span>{previous.title}
+            </Link>}
+            {next && <Link rel="next" href={`/blog/${section}/${next.slug}`}>
+              <span>Next →</span>{next.title}
+            </Link>}
+          </div>
+          <Link className={styles.archive} href={`/blog/${section}`}>All articles in {label} ↗</Link>
+        </nav>
+        {related.length > 0 && <aside aria-label="See also" className={styles.related}>
+          <h2 className={styles.tag}>See also</h2>
           {related.map((item) => (
             <Link key={`${item.section}/${item.slug}`} href={`/blog/${item.section}/${item.slug}`}>
               {item.title}
               <span>{formatPostDate(item.date)}</span>
             </Link>
           ))}
-          <div>
-            <Link href={`/blog/${post.section}`}>All {hubTotal} in {label} →</Link>
-            <a href="#article-top">Back to top ↑</a>
-          </div>
-        </aside>
+        </aside>}
       </Contents>
     </article>
   );

@@ -46,7 +46,6 @@ export default async function CompanyExperiencePage({
       <Breadcrumb
         items={[
           { label: "Home", href: "/" },
-          { label: "Work", href: "/experience" },
           { label: "Experience", href: "/experience" },
           { label: entry.company.name },
         ]}

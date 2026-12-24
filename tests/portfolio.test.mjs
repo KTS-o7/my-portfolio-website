@@ -60,10 +60,77 @@ test("featured essay links to a working article with interactive exercises", asy
   assert.match(html, /id="quiz"/);
 });
 
-test("selected project artwork renders", async () => {
-  for (const name of ["ComplianceOS", "graph-rca", "permission-mongo"]) {
-    const svg = await readFile(new URL("../public/covers/" + name + ".svg", import.meta.url));
+test("all project artwork renders", async () => {
+  for (const name of [
+    "ComplianceOS",
+    "graph-rca",
+    "permission-mongo",
+    "frames",
+    "branches",
+    "scans",
+    "script",
+  ]) {
+    const svg = await readFile(
+      new URL("../public/covers/" + name + ".svg", import.meta.url),
+    );
     const image = await sharp(svg).resize(300).png().toBuffer();
     assert.ok(image.length > 0, name);
+  }
+});
+
+test("projects and experience have distinct navigation and breadcrumbs", async () => {
+  for (const [path, section] of [
+    ["/projects", "projects"],
+    ["/experience", "experience"],
+    ["/work/complianceos", "projects"],
+    ["/experience/onfinance-ai", "experience"],
+  ]) {
+    const html = await page(path);
+    const main = html.match(/<nav [^>]*aria-label="Main"[^]*?<\/nav>/)?.[0];
+    assert.ok(
+      main?.includes('href="/projects"') && main.includes('href="/experience"'),
+      path,
+    );
+    assert.ok(
+      main
+        .match(/<a [^>]*aria-current="page"[^>]*>/)?.[0]
+        .includes('href="/' + section + '"'),
+      path,
+    );
+    if (path.split("/").length > 2)
+      assert.ok(
+        html
+          .match(/<nav [^>]*aria-label="Breadcrumb"[^]*?<\/nav>/)?.[0]
+          .includes('href="/' + section + '"'),
+        path,
+      );
+  }
+});
+
+test("article pagination follows the topic order and stops at both ends", async () => {
+  const sitemap = await output("sitemap.xml.body");
+  const paths = Array.from(
+    sitemap.matchAll(/<loc>([^<]+)<\/loc>/g),
+    ([, url]) => new URL(url).pathname,
+  ).filter((path) => /^\/blog\/[^/]+\/[^/]+$/.test(path));
+  assert.ok(paths.length);
+  for (const path of paths) {
+    const topic = paths.filter(
+      (item) => item.split("/")[2] === path.split("/")[2],
+    );
+    const index = topic.indexOf(path);
+    const nav = (await page(path)).match(
+      /<nav [^>]*aria-label="Article navigation"[^]*?<\/nav>/,
+    )?.[0];
+    assert.ok(nav, path);
+    for (const [rel, target] of [
+      ["prev", topic[index - 1]],
+      ["next", topic[index + 1]],
+    ]) {
+      const anchor = nav.match(
+        new RegExp('<a [^>]*rel="' + rel + '"[^>]*>'),
+      )?.[0];
+      assert.equal(anchor?.match(/href="([^"]+)"/)?.[1], target, path);
+    }
   }
 });
