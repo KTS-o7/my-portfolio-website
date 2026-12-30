@@ -1,3 +1,4 @@
+import { labs } from "./lab/labs";
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/profile";
 import experienceData from "@/data/experience.json";
@@ -44,6 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...workUrls,
     { url: `${siteUrl}/work/graph-rca` },
     { url: `${siteUrl}/lab` },
+    ...labs.map(([slug]) => ({ url: `${siteUrl}/lab/${slug}` })),
     { url: `${siteUrl}/blog`, ...newest(posts) },
     ...blogSectionUrls,
     ...blogPostUrls,
