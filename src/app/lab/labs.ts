@@ -2,31 +2,31 @@ export const labs = [
   [
     "consistent-hashing",
     "Consistent hashing",
-    "Add a server and see how many keys change hands.",
+    "Why would adding one server move 90 of 120 user profiles?",
     "systems/consistent-hashing",
   ],
   [
     "circuit-breaker",
     "Circuit breaker",
-    "Take a service offline and watch the breaker test for recovery.",
+    "Should a shop keep sending payments to a bank that’s offline?",
     "systems/circuit-breakers-distributed-systems",
   ],
   [
     "connection-pool",
     "Connection pool",
-    "Push a database pool to its limit and track the waiting requests.",
+    "Why do product searches slow down when the database is fast?",
     "systems/connection-pool-exhaustion",
   ],
   [
     "paged-attention",
     "PagedAttention",
-    "Compare two ways to allocate GPU memory as sequences grow.",
+    "Why can’t a fifth chat start when the GPU still has unused memory?",
     "ml/kv-cache-paged-attention",
   ],
   [
     "two-phase-commit",
     "Two-phase commit",
-    "Can three databases agree to save an order before time runs out?",
+    "How can a shop avoid charging you for an order it can’t fill?",
     "systems/two-phase-commit",
   ],
 ] as const;

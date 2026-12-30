@@ -4,7 +4,7 @@ import { labs, type Slug } from "./labs";
 import s from "./lab.module.css";
 
 const description =
-  "Interactive experiments in distributed systems and AI infrastructure.";
+  "Pick a question. Walk through it one decision at a time, then try your own settings.";
 export const metadata = buildPageMetadata({
   title: "Lab",
   description,

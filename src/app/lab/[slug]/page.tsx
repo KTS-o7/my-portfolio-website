@@ -2,9 +2,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buildPageMetadata } from "@/lib/metadata";
 import { labs } from "../labs";
-import Simulation from "../Simulation";
-import Experiment from "../Experiment";
 import styles from "../lab.module.css";
+import Hashing from "../Hashing";
+import Paging from "../Paging";
+import Checkout from "../Checkout";
+import Breaker from "../Breaker";
+import Pool from "../Pool";
+
+const experiments = {
+  "consistent-hashing": Hashing,
+  "circuit-breaker": Breaker,
+  "connection-pool": Pool,
+  "paged-attention": Paging,
+  "two-phase-commit": Checkout,
+};
 
 export const dynamicParams = false;
 export const generateStaticParams = () => labs.map(([slug]) => ({ slug }));
@@ -26,6 +37,7 @@ export async function generateMetadata(props: Props) {
 
 export default async function LabPage(props: Props) {
   const [id, title, description, article] = await getLab(props);
+  const Experiment = experiments[id];
   return (
     <section className={styles.root}>
       <Link className={styles.back} href="/lab">
@@ -33,11 +45,7 @@ export default async function LabPage(props: Props) {
       </Link>
       <h1>{title}</h1>
       <p className={styles.lead}>{description}</p>
-      {id === "two-phase-commit" ? (
-        <Simulation />
-      ) : (
-        <Experiment key={id} id={id} />
-      )}
+      <Experiment key={id} />
       <Link className={styles.link} href={"/blog/" + article}>
         Read the article on {title} ↗
       </Link>

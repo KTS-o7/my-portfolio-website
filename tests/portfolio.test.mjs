@@ -134,3 +134,18 @@ test("article pagination follows the topic order and stops at both ends", async 
     }
   }
 });
+
+test("each lab opens with a guided example before free play", async () => {
+  const gallery = await page("/lab");
+  const paths = [...gallery.matchAll(/href="(\/lab\/[a-z-]+)"/g)].map(
+    (match) => match[1],
+  );
+  assert.equal(new Set(paths).size, 5);
+  for (const path of new Set(paths)) {
+    const html = await page(path);
+    assert.match(html, /aria-label="Guided experiment"/, path);
+    assert.match(html, /Skip to free play/, path);
+    assert.doesNotMatch(html, /type="range"/, path);
+    assert.match(html, /href="\/blog\/.+?"/, path);
+  }
+});

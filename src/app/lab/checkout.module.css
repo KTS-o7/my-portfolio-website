@@ -1,0 +1,58 @@
+.receipt {
+  width: min(92%, 510px);
+  margin: 24px auto;
+  padding: clamp(12px, 2vw, 24px);
+  background: var(--bg);
+  border: var(--border);
+  box-shadow: 4px 4px var(--line);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed var(--muted);
+  font-size: 20px;
+}
+.receipt .item svg {
+  width: 38px;
+}
+.item span {
+  margin-left: auto;
+  font-family: var(--mono);
+}
+.receipt table {
+  width: 100%;
+  font-size: clamp(13px, 1.35vw, 16px);
+  border-collapse: collapse;
+  text-align: left;
+}
+.receipt th,
+.receipt td {
+  text-align: inherit;
+  padding: 10px 4px;
+}
+.receipt thead {
+  color: var(--muted);
+  font-size: 0.92em;
+}
+.receipt th {
+  font-weight: 500;
+}
+.receipt tr + tr {
+  border-top: var(--border);
+}
+.receipt :is(th, td):last-child {
+  text-align: right;
+}
+.alert,
+.status {
+  color: var(--accent);
+  font-weight: 600;
+}
+.status {
+  border-top: 1px dashed var(--muted);
+  padding-top: 14px;
+  margin-top: 4px;
+  text-align: center;
+}
