@@ -1,16 +1,18 @@
 +++
-title = "Hunting OOMKilled in Kubernetes: Four Memory Leaks That Almost Took Down Our Platform"
+title = "Debugging OOMKilled Pods in Two Python Services"
 date = 2026-02-16T00:00:00+00:00
 draft = false
 math = false
 author = "Krishnatejaswi S"
-description = "Four memory leaks inside OOMKilled Kubernetes pods — slow async accumulation in Python services, unclosed client sessions, unbounded caches, and how to track each one down without a profiler."
+description = "Four bugs found while debugging OOMKilled Kubernetes pods: async calls that never ran, a MongoClient per call, a cache that never deleted entries, and unclosed PyMuPDF documents."
 tags = ["infra", "kubernetes", "python", "debugging", "memory"]
 +++
 
+> **Correction, 2 January 2027.** The first version of this post said that calling an async function without `await` leaks memory. It doesn't. Python frees the coroutine right away, and the real bug is that the work never runs. I've also corrected the warning filter, the search command, the `kubectl` advice and the claim that PyMuPDF memory is only freed by `close()`, and removed a growth rate that didn't match the graph.
+
 A pod restarts at 3 AM. Then again at 3:14. By 3:30 it's in a `CrashLoopBackOff`. The dashboard shows memory climbing in a clean line - no spikes, no sudden jumps - just a slow, relentless climb until the OOM killer steps in.
 
-This is the story of how I tracked down four distinct memory leaks across two Python services running on Kubernetes. Each one was a different flavor of "silent accumulation," and each one taught me something about how easy it is to bleed memory in async Python without any obvious errors.
+This is the story of how I tracked down four bugs across two Python services running on Kubernetes. Not all of them were leaks, but none of them raised an obvious error.
 
 No names. No product details. Just the bugs, the fixes, and the lessons.
 
@@ -44,7 +46,7 @@ Memory (MB)
      0h        6h        12h        18h        24h
 ```
 
-A steady climb at roughly 200MB per hour. No spikes. No correlation with traffic. Just a ramp.
+A steady climb. No spikes. No correlation with traffic. Just a ramp.
 
 Service B was different - it'd spike during document processing batches and never come back down:
 
@@ -62,11 +64,11 @@ Memory (MB)
      0h     2h     4h     6h     8h     10h
 ```
 
-Every batch pushed memory up. It came down a little, but never to baseline. Classic leak with GC partially reclaiming some objects but not the real offender.
+Every batch pushed memory up. It came down a little, but never to baseline. Something from each batch was being kept.
 
-## Leak #1: The coroutines that never ran
+## Bug #1: The coroutines that never ran
 
-This was the most insidious one. It looked like perfectly normal Python code:
+This one isn't a memory leak, but it turned up while I was looking for one. It looked like perfectly normal Python code:
 
 ```python
 class BaseDoc:
@@ -86,19 +88,9 @@ Spot the bug?
 
 `_write_audit_log` calls `enqueue_audit_create()`, which is an **async function**. But `_write_audit_log` is not async, and it doesn't `await` the call. It just calls it.
 
-When you call an async function without `await`, Python creates a coroutine object but never schedules it. The coroutine sits in memory, holding references to all its arguments - in this case, entire document objects with `old_data` and `new_data`.
+When you call an async function without `await`, Python creates a coroutine object but never runs it. Nothing else refers to that object, so Python frees it straight away, along with its hold on `old_data` and `new_data`. Memory doesn't grow. The audit log entry just never gets written.
 
-```text
-Coroutine Object (0x7f...)
-  ├── State: CREATED (never scheduled)
-  └── Frame Object
-       ├── Arg: self (BaseDoc instance, 2KB)
-       ├── Arg: old_data (Dict, 5MB)  <-- LEAKED
-       └── Arg: new_data (Dict, 5MB)  <-- LEAKED
-       └── Local Vars: (captured closure scope)
-```
-
-Python will eventually warn you about this (`RuntimeWarning: coroutine was never awaited`), but only if you have warnings enabled and you're looking at the right log. In a noisy production service running dozens of requests per second, these warnings get buried.
+Python does warn about this by default (`RuntimeWarning: coroutine 'enqueue_audit_create' was never awaited`). In a noisy production service running dozens of requests per second, that line is easy to miss.
 
 The same pattern appeared elsewhere:
 
@@ -117,7 +109,7 @@ async def update_document(request):
     return doc
 ```
 
-Each unawaited call created a coroutine holding the full document. For a service processing hundreds of documents per hour, that's hundreds of document-sized objects pinned in memory with no way to be garbage collected.
+Here the audit entry and the vector store update were both skipped. The request still succeeded, so nothing looked wrong from the outside.
 
 ### The fix
 
@@ -149,19 +141,18 @@ async def create_document(request):
 
 ### The lesson
 
-**Unawaited coroutines are silent memory leaks.** They don't crash. They don't raise. They just accumulate. And because they hold references to their arguments, they can keep large objects alive long after the request that created them is done.
+**An async call without `await` does nothing.** It doesn't crash or raise. The work is skipped and you get one warning in the logs.
 
-If you're running async Python, add this to your linting:
+Let a type checker catch it before it ships. mypy reports it with its default settings, as long as the calling function has type annotations:
 
-```python
-# In your pytest conftest.py or startup
-import warnings
-warnings.filterwarnings("error", category=RuntimeWarning, message="coroutine.*was never awaited")
+```text
+error: Value of type "Coroutine[Any, Any, None]" must be used  [unused-coroutine]
+note: Are you missing an await?
 ```
 
-This turns the warning into an exception, which makes it impossible to miss.
+Setting `warnings.filterwarnings("error", ...)` for this warning doesn't help much. Python raises it while cleaning up the coroutine, so it prints the error and your code carries on.
 
-## Leak #2: Creating a new MongoClient on every authorization check
+## Bug #2: Creating a new MongoClient on every authorization check
 
 The authorization layer needed to precompute user access contexts. To do this, it queried MongoDB directly (not through the async ODM) using PyMongo's synchronous `MongoClient`.
 
@@ -234,7 +225,7 @@ Connection overhead went from ~50ms per call (TCP handshake + auth each time) to
 
 **Each `MongoClient` is an entire connection pool, not a single connection.** Creating one per function call is like starting a new database server for every query. Always share a single client instance (or at most one per thread/worker). And if you can't guarantee `close()` will be called (i.e., exceptions exist), you definitely need a shared instance.
 
-## Leak #3: Cache entries that never expire
+## Bug #3: Cache entries that never expire
 
 The authorization layer also had an in-memory cache for user access contexts:
 
@@ -317,7 +308,7 @@ Cleanup runs at most once per minute and removes all entries older than TTL.
 
 Use `cachetools.TTLCache` or similar if you don't want to roll your own. Better yet, if the cache is big enough to matter, put it in Redis where you can set `EXPIRE` and forget about it.
 
-## Leak #4: PyMuPDF documents that never closed
+## Bug #4: PyMuPDF documents that never closed
 
 Service B was the PDF processing service. It used PyMuPDF (`fitz`) to render pages and extract text. The endpoints looked like this:
 
@@ -340,11 +331,11 @@ async def parse_pdf(file: UploadFile):
 
 No `doc.close()`. No context manager. No `try/finally`.
 
-PyMuPDF is a C library wrapper. When you call `fitz.open()`, it allocates memory in C-land for the document structure, page data, fonts, images, and rendering buffers. Python's garbage collector can eventually reclaim the Python wrapper object, but the C-side memory is only freed when `doc.close()` is explicitly called.
+PyMuPDF wraps a C library. `fitz.open()` allocates memory in C for the document structure, page data, fonts and images. `doc.close()` frees it at a point you choose. Without it, that memory stays until Python drops the last reference to `doc`.
 
-While the wrapper theoretically has a `__del__` method, relying on it in a high-throughput async loop is dangerous. Python's GC is lazy and may not run fast enough to keep up with the rate of C-memory allocation, leading to OOMs before the GC even realizes it needs to clean up.
+In a function like this one, that usually happens when the function returns. Opening 40 PDFs in a loop without closing them didn't grow memory in PyMuPDF 1.23.26, 1.24.14, 1.26.0 or 2.3. It becomes a problem when something else keeps `doc` alive, such as a cache, a background task or a stored exception.
 
-For a 50-page PDF at 300 DPI, the pixmap rendering alone can consume 200–500MB of memory. If an exception occurs mid-processing (corrupt page, unsupported font), the doc handle leaks entirely.
+The endpoint also does something `close()` can't fix. It keeps the PNG of every page in `pages` until the response is sent, so a long PDF needs more memory than a short one. One A4 page at 300 DPI is about 26MB before PNG compression.
 
 ### The fix
 
@@ -395,15 +386,15 @@ def process_page_strips(page, strips):
 We didn't flip everything on at once:
 
 1. Deploy with `ENABLE_PARALLEL_OCR=false` - just the `doc.close()` fixes
-2. Monitor memory for 24 hours to confirm the leak is fixed
+2. Monitor memory for 24 hours
 3. Bump resource limits from `4Gi` to `6Gi` to accommodate parallel processing headroom
 4. Enable parallel OCR: `ENABLE_PARALLEL_OCR=true`
 
-Memory dropped from a steady 4GB to a stable 1.8GB. That's a 55% reduction from just closing document handles properly.
+Memory dropped from a steady 4GB to a stable 1.8GB, a 55% reduction. Given the test above, I wouldn't credit all of that to `close()`.
 
 ### The lesson
 
-**C extension libraries manage their own memory.** Python's GC has no visibility into `fitz`, `numpy`, `Pillow`, or any other C-backed library. If the library provides a `close()`, use it. If it supports context managers, use `with`. And always wrap C-heavy processing in `try/finally`.
+**C extension libraries manage their own memory.** Python's garbage collector doesn't know how much memory the C side is holding. If the library provides a `close()`, use it. If it supports context managers, use `with`. And always wrap C-heavy processing in `try/finally`.
 
 ## The combined impact
 
@@ -411,11 +402,10 @@ Here's the before and after across both services:
 
 | Issue | Before | After |
 |-------|--------|-------|
-| Unawaited coroutines | ~200MB/hour leak | 0 |
+| Unawaited coroutines | Audit and vector store writes skipped | Writes run |
 | MongoClient per call | 5–15 new connections per request | 1 pooled |
 | Stale cache entries | Up to 200MB unbounded | Cleaned every 60s |
-| PyMuPDF documents | 4GB+ with no release | Stable at 1.8GB |
-| Embedding API calls | 2× per document save | 1× (cached concat) |
+| PyMuPDF documents | 4GB+ | Stable at 1.8GB |
 
 Service A went from daily OOMKills to zero restarts. Service B went from crashing every 8–10 hours to running for weeks without a restart.
 
@@ -423,7 +413,7 @@ Service A went from daily OOMKills to zero restarts. Service B went from crashin
 
 No fancy tooling. Here's the actual process:
 
-1. **Look at the memory graph.** Linear growth = accumulation leak. Sawtooth that doesn't return to baseline = handle/resource leak.
+1. **Look at the memory graph.** Linear growth = accumulation leak. Sawtooth that doesn't return to baseline = something from each batch is being kept.
 
 2. **Read the code.** Seriously. I read every function in the hot paths and asked "what gets allocated here that doesn't get freed?"
 
@@ -434,31 +424,36 @@ No fancy tooling. Here's the actual process:
 rg "^\s+[a-z_]+\(" --type py | grep -v "await " | grep -v "def " | grep -v "#"
 ```
 
-Not perfect, but it flagged the 13 MongoClient instantiations immediately.
+That only finds bare calls, where the result isn't assigned to anything. It won't find `client = MongoClient(...)`, so search for that by name:
+
+```bash
+rg "MongoClient\(" --type py
+```
 
 4. **Check warnings.** Enabled `RuntimeWarning` filtering and got 6 unawaited coroutine warnings within the first minute of startup.
 
-5. **Kubernetes events.** `kubectl describe pod` shows OOMKilled with the exact memory at death. Compare that to your resource limits and you know how fast it's growing.
+5. **Pod status.** `kubectl describe pod` shows `Reason: OOMKilled` and exit code 137 under Last State. It doesn't show how much memory the pod was using, so get that from your memory graph. To print only the last termination:
 
 ```bash
-kubectl get events --field-selector reason=OOMKilling \
-  --sort-by='.lastTimestamp' -n your-namespace
+kubectl get pod your-pod -n your-namespace \
+  -o jsonpath='{.status.containerStatuses[*].lastState.terminated}'
 ```
 
 ## A checklist for your services
 
 If you're running Python services on Kubernetes and seeing memory growth, check these in order:
 
-- [ ] **Unawaited coroutines.** Search for `RuntimeWarning: coroutine.*was never awaited` in your logs. Better yet, make it an error.
 - [ ] **MongoClient instantiation.** `grep -rn "MongoClient(" your_code/` - if it appears in more than one place (especially inside functions, not module level), you probably have a leak.
 - [ ] **In-memory caches without eviction.** Any `dict` that grows with usage and has no `del` or size cap is a leak. `TTLCache`, `LRU`, or `maxsize` - pick one.
 - [ ] **C extension resources.** PyMuPDF, Pillow, lxml, pdfplumber - anything that wraps C needs explicit `close()` or `with` statements.
 - [ ] **Large objects in exception handlers.** If your `except` block captures the full traceback and logs the local variables, those locals (which may include entire documents) are pinned until the log entry is flushed.
 - [ ] **Background tasks holding request data.** If `asyncio.create_task()` captures a closure over request objects, those objects live until the task completes.
 
+Search your logs for `was never awaited` too. It won't explain the memory growth, but it means some work is being skipped.
+
 ## Final thought
 
-None of these bugs produced an error. No stack trace. No warning (well, one did, but it was buried). The services ran *fine* - they just got slower and slower until Kubernetes killed them, then they restarted and the cycle began again.
+None of these bugs produced an error or a stack trace, and the one warning was buried. The services ran *fine* - they just got slower and slower until Kubernetes killed them, then they restarted and the cycle began again.
 
 Memory leaks in garbage-collected languages are not the "forgot to call `free()`" kind. They're the "I'm holding a reference I didn't know about" kind. The GC is doing its job perfectly - it's keeping alive exactly what you told it to.
 
